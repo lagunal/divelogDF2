@@ -1068,3 +1068,15 @@ Trigger: Android emulator build failed ("Gradle 8.12.0 is lower than Flutter's m
 - [ ] Follow-ups flagged by Flutter (non-blocking warnings): AGP >= 9.3.1 and Kotlin >= 2.4.20 soon; migrate app to Built-in Kotlin
       (`android.builtInKotlin=false` opt-out currently set); plugins `purchases_ui_flutter` and `share_plus` still apply KGP
 - [ ] Follow-up: `package:flutter/material.dart` is deprecated in favor of `package:material_ui/material_ui.dart` (info-level)
+
+---
+
+## iOS Build Fix: Firebase SwiftPM requires Xcode 26.2+
+
+Trigger: iOS simulator build failed ("Invalid manifest ... firebase-ios-sdk"). Real cause (from SwiftPM `.dia`): "Firebase requires Swift 6.2.3 or higher. Please upgrade to Xcode 26.2 or later." Local Xcode is 26.1.1.
+
+- [x] Disable SwiftPM project-wide (`flutter.config.enable-swift-package-manager: false` in `pubspec.yaml`)
+- [x] Regenerate `ios/Podfile.lock` / Pods with CocoaPods (Firebase 12.19.3)
+- [x] Document workaround + revert steps: `docs/ios-swiftpm-workaround.md`
+- [ ] Verify: `flutter build ios --simulator` and `flutter run` on iPhone 16e; Testing phase (`flutter analyze`, `flutter test`)
+- [ ] TODO after Xcode >= 26.2: revert per `docs/ios-swiftpm-workaround.md` (re-enable SwiftPM)
