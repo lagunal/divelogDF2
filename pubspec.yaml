@@ -42,6 +42,9 @@ dev_dependencies:
   sqflite_common_ffi: ^2.4.0+2  
 
 flutter:
+  config:
+    # TEMP: Firebase's SwiftPM package needs Xcode 26.2+. See docs/ios-swiftpm-workaround.md
+    enable-swift-package-manager: false
   uses-material-design: true
   assets:
     - assets/icons/
