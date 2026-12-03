@@ -32,7 +32,7 @@ class DiveCard extends StatelessWidget {
             duration: const Duration(milliseconds: 200),
             padding: const EdgeInsets.all(AppSpacing.md),
             decoration: BoxDecoration(
-              color: isDark ? colorScheme.surface : Colors.white,
+              color: isDark ? DarkModeColors.midnightBlue : colorScheme.surface,
               borderRadius: BorderRadius.circular(AppRadius.lg),
               boxShadow: [AppEffects.softShadow],
               border: Border.all(
@@ -86,8 +86,10 @@ class DiveCard extends StatelessWidget {
               Text(
                 dive.lugarBuceo,
                 style: theme.textTheme.bodySmall?.withColor(
-                  colorScheme.onSurfaceVariant.withValues(alpha: 0.7),
+                  colorScheme.onSurfaceVariant,
                 ),
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
               ),
             ],
           ),
@@ -104,7 +106,6 @@ class DiveCard extends StatelessWidget {
   Widget _buildDetails(BuildContext context, ColorScheme colorScheme,
       ThemeData theme, bool isDark) {
     return Row(
-      mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
         _buildInfoItem(
           Icons.arrow_downward,
@@ -131,30 +132,44 @@ class DiveCard extends StatelessWidget {
     );
   }
 
+  /// Each metric takes an equal third of the row and truncates instead of
+  /// overflowing, since long water types or large text scales would not fit.
   Widget _buildInfoItem(
       IconData icon, String value, String label, Color color, ThemeData theme) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Row(
-          children: [
-            Icon(icon, size: 14, color: color),
-            const SizedBox(width: 4),
-            Text(
-              value,
-              style: theme.textTheme.bodyMedium?.semiBold,
-            ),
-          ],
-        ),
-        Text(
-          label.toUpperCase(),
-          style: theme.textTheme.labelSmall?.copyWith(
-            fontSize: 9,
-            letterSpacing: 0.5,
-            color: theme.colorScheme.onSurfaceVariant.withValues(alpha: 0.5),
+    return Expanded(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Icon(icon, size: 14, color: color),
+              const SizedBox(width: AppSpacing.xs),
+              Flexible(
+                child: Text(
+                  value,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: theme.textTheme.bodyMedium?.semiBold.copyWith(
+                    fontFeatures: const [FontFeature.tabularFigures()],
+                  ),
+                ),
+              ),
+            ],
           ),
-        ),
-      ],
+          // labelSmall (11px) at full onSurfaceVariant keeps these labels
+          // above the 4.5:1 contrast target; the former 9px at 50% opacity
+          // did not.
+          Text(
+            label.toUpperCase(),
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: theme.textTheme.labelSmall?.copyWith(
+              letterSpacing: 0.5,
+              color: theme.colorScheme.onSurfaceVariant,
+            ),
+          ),
+        ],
+      ),
     );
   }
 }

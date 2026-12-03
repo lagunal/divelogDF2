@@ -30,7 +30,7 @@ class EmptyStateCard extends StatelessWidget {
         horizontal: AppSpacing.lg,
       ),
       decoration: BoxDecoration(
-        color: isDark ? colorScheme.surface : Colors.white,
+        color: isDark ? DarkModeColors.midnightBlue : colorScheme.surface,
         borderRadius: BorderRadius.circular(AppRadius.xl),
         boxShadow: [AppEffects.softShadow],
         border: Border.all(
@@ -64,7 +64,7 @@ class EmptyStateCard extends StatelessWidget {
             subtitle,
             textAlign: TextAlign.center,
             style: theme.textTheme.bodyMedium?.withColor(
-              colorScheme.onSurfaceVariant.withValues(alpha: 0.6),
+              colorScheme.onSurfaceVariant,
             ),
           ),
           const SizedBox(height: AppSpacing.lg),

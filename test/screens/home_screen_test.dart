@@ -7,6 +7,14 @@ import 'package:divedatapro/models/dive_session.dart';
 import 'package:divedatapro/models/user_profile.dart';
 import 'package:divedatapro/services/dive_service.dart';
 
+UserProfile _testProfile() => UserProfile(
+      id: 'user-1',
+      name: 'Ana',
+      email: 'ana@example.com',
+      createdAt: DateTime(2026),
+      updatedAt: DateTime(2026),
+    );
+
 // Mock DiveProvider with sample data
 class MockDiveProviderWithDives extends ChangeNotifier implements DiveProvider {
   @override
@@ -21,6 +29,7 @@ class MockDiveProviderWithDives extends ChangeNotifier implements DiveProvider {
   Map<String, dynamic> get statistics => {
         'totalDives': 5,
         'totalBottomTime': 250.0,
+        'totalDiveTime': 275.0,
         'deepestDive': 30.0,
         'averageDepth': 18.5,
       };
@@ -74,7 +83,7 @@ class MockDiveProviderWithDives extends ChangeNotifier implements DiveProvider {
   DiveSession? getDiveById(String id) => null;
 
   @override
-  UserProfile? get userProfile => null;
+  UserProfile? get userProfile => _testProfile();
 
   @override
   bool get isPremium => false;
@@ -192,7 +201,7 @@ class MockDiveProviderEmpty extends ChangeNotifier implements DiveProvider {
   Future<void> manualSync() async {}
 
   @override
-  UserProfile? get userProfile => null;
+  UserProfile? get userProfile => _testProfile();
 
   @override
   bool get isPremium => false;
@@ -206,86 +215,70 @@ class MockDiveProviderEmpty extends ChangeNotifier implements DiveProvider {
   }
 }
 
+Widget _buildHome(DiveProvider provider) => MaterialApp(
+      home: ChangeNotifierProvider<DiveProvider>.value(
+        value: provider,
+        child: const HomeScreen(),
+      ),
+    );
+
 void main() {
   group('HomeScreen Widget Tests', () {
-    testWidgets('shows recent dives correctly', (WidgetTester tester) async {
-      await tester.pumpWidget(
-        MaterialApp(
-          home: ChangeNotifierProvider<DiveProvider>.value(
-            value: MockDiveProviderWithDives(),
-            child: const HomeScreen(),
-          ),
-        ),
-      );
-
-      // Wait for widget to build
+    testWidgets('shows greeting, last dive, statistics and recent dives',
+        (WidgetTester tester) async {
+      await tester.pumpWidget(_buildHome(MockDiveProviderWithDives()));
       await tester.pumpAndSettle();
 
-      // Verify app bar title
-      expect(find.text('Bitácora de Buceo'), findsOneWidget);
-
-      // Verify quick action buttons exist
-      expect(find.text('Nueva Inmersión'), findsOneWidget);
-      expect(find.text('Ver Todas'), findsOneWidget);
-
-      // Verify statistics are shown
-      expect(find.text('5'), findsOneWidget); // Total dives
-      expect(find.text('30.0m'), findsOneWidget); // Deepest dive
-
-      // Verify recent dives section exists
+      expect(find.text('Hola, Ana!'), findsOneWidget);
+      expect(find.text('Última Inmersión'), findsOneWidget);
+      expect(find.text('Estadísticas'), findsOneWidget);
+      expect(find.text('5'), findsOneWidget);
+      expect(find.text('275 min'), findsOneWidget);
+      expect(find.text('30.0 m'), findsOneWidget);
       expect(find.text('Inmersiones Recientes'), findsOneWidget);
+      // The newest dive appears in the highlight card and in the list.
+      expect(find.text('Lugar 0'), findsNWidgets(2));
+      expect(find.text('Lugar 2'), findsOneWidget);
+    });
 
-      // Should show at least one dive card
-      expect(find.text('Lugar 0'), findsOneWidget);
+    testWidgets('keeps a single "Ver todas" next to recent dives',
+        (WidgetTester tester) async {
+      await tester.pumpWidget(_buildHome(MockDiveProviderWithDives()));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Nueva Inmersión'), findsOneWidget);
+      expect(find.bySubtype<FilledButton>(), findsOneWidget);
+      expect(find.text('Ver todas'), findsOneWidget);
     });
 
     testWidgets('shows empty state correctly when no dives',
         (WidgetTester tester) async {
-      await tester.pumpWidget(
-        MaterialApp(
-          home: ChangeNotifierProvider<DiveProvider>.value(
-            value: MockDiveProviderEmpty(),
-            child: const HomeScreen(),
-          ),
-        ),
-      );
-
+      await tester.pumpWidget(_buildHome(MockDiveProviderEmpty()));
       await tester.pumpAndSettle();
 
-      // Verify empty state message is shown
-      expect(find.text('No hay inmersiones registradas'), findsOneWidget);
-
-      // Quick actions should still be available
+      expect(find.text('No hay inmersiones'), findsOneWidget);
+      expect(find.text('Agregar Inmersión'), findsOneWidget);
       expect(find.text('Nueva Inmersión'), findsOneWidget);
-
-      // Statistics should show zeros
-      expect(find.text('0'), findsWidgets); // Multiple zeros in stats
+      expect(find.text('Última Inmersión'), findsNothing);
+      expect(find.text('Ver todas'), findsNothing);
+      expect(find.text('0'), findsOneWidget);
+      expect(find.text('—'), findsNWidgets(2));
     });
 
-    testWidgets('quick action buttons have semantics',
+    testWidgets('does not overflow on a narrow phone with large text',
         (WidgetTester tester) async {
-      await tester.pumpWidget(
-        MaterialApp(
-          home: ChangeNotifierProvider<DiveProvider>.value(
-            value: MockDiveProviderWithDives(),
-            child: const HomeScreen(),
-          ),
-        ),
-      );
+      tester.view.physicalSize = const Size(320, 640);
+      tester.view.devicePixelRatio = 1;
+      tester.platformDispatcher.textScaleFactorTestValue = 1.3;
+      addTearDown(tester.view.reset);
+      addTearDown(tester.platformDispatcher.clearAllTestValues);
 
+      await tester.pumpWidget(_buildHome(MockDiveProviderWithDives()));
+      await tester.pumpAndSettle();
+      await tester.drag(find.byType(ListView), const Offset(0, -2000));
       await tester.pumpAndSettle();
 
-      // Find buttons by text and verify they are tappable
-      final newDiveButton =
-          find.widgetWithText(ElevatedButton, 'Nueva Inmersión');
-      expect(newDiveButton, findsOneWidget);
-
-      final viewAllButton = find.widgetWithText(OutlinedButton, 'Ver Todas');
-      expect(viewAllButton, findsOneWidget);
-
-      // Verify buttons are enabled (can be tapped)
-      final newDiveWidget = tester.widget<ElevatedButton>(newDiveButton);
-      expect(newDiveWidget.enabled, isTrue);
+      expect(tester.takeException(), isNull);
     });
   });
 }
