@@ -1,10 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:divedatapro/providers/dive_provider.dart';
+import 'package:divedatapro/theme.dart';
 
 /// Displays sync status indicator with online/offline state and pending sync count
 class SyncStatusIndicator extends StatelessWidget {
-  const SyncStatusIndicator({super.key});
+  /// Shows a text chip styled for dark backgrounds instead of the icon only.
+  final bool showLabel;
+
+  const SyncStatusIndicator({super.key, this.showLabel = false});
 
   @override
   Widget build(BuildContext context) {
@@ -40,6 +44,26 @@ class SyncStatusIndicator extends StatelessWidget {
           icon = Icons.cloud_done;
           iconColor = Colors.green;
           tooltip = 'Todo sincronizado';
+        }
+
+        if (showLabel) {
+          final label = isSyncing
+              ? 'Sincronizando'
+              : !isOnline
+                  ? 'Sin conexión'
+                  : pendingCount > 0
+                      ? '$pendingCount pendiente(s)'
+                      : 'Sincronizado';
+          return Tooltip(
+            message: tooltip,
+            child: _SyncStatusChip(
+              label: label,
+              icon: icon,
+              dotColor: isOnline && !isSyncing && pendingCount == 0
+                  ? LightModeColors.turquoise
+                  : iconColor,
+            ),
+          );
         }
 
         return Tooltip(
@@ -84,6 +108,47 @@ class SyncStatusIndicator extends StatelessWidget {
           ),
         );
       },
+    );
+  }
+}
+
+class _SyncStatusChip extends StatelessWidget {
+  final String label;
+  final IconData icon;
+  final Color dotColor;
+
+  const _SyncStatusChip({
+    required this.label,
+    required this.icon,
+    required this.dotColor,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    const textColor = LightModeColors.seaFoam;
+
+    return Container(
+      padding: const EdgeInsets.symmetric(
+        horizontal: AppSpacing.sm + AppSpacing.xs,
+        vertical: AppSpacing.xs + 2,
+      ),
+      decoration: BoxDecoration(
+        color: DarkModeColors.abyssalBlack.withValues(alpha: 0.3),
+        borderRadius: BorderRadius.circular(AppRadius.lg),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(Icons.circle, size: 8, color: dotColor),
+          const SizedBox(width: AppSpacing.xs + 2),
+          Text(
+            label,
+            style: context.textStyles.labelSmall?.withColor(textColor),
+          ),
+          const SizedBox(width: AppSpacing.xs + 2),
+          Icon(icon, size: 16, color: textColor),
+        ],
+      ),
     );
   }
 }

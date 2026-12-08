@@ -9,6 +9,7 @@ import 'package:divedatapro/providers/dive_provider.dart';
 import 'package:divedatapro/services/user_service.dart';
 import 'package:divedatapro/models/user_profile.dart';
 import 'package:divedatapro/widgets/sync_status_indicator.dart';
+import 'package:divedatapro/widgets/home/home_header.dart';
 import 'package:divedatapro/widgets/custom_about_dialog.dart';
 import 'package:logging/logging.dart';
 
@@ -102,13 +103,18 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
       );
     }
 
+    // On Home the app bar blends into the ocean banner below it.
+    final isHome = _currentIndex == 0;
+
     return Scaffold(
       drawer: _buildDrawer(context),
       appBar: AppBar(
+        backgroundColor: isHome ? HomeHeader.topColor(theme.brightness) : null,
+        foregroundColor: isHome ? Colors.white : null,
         title: Text(_getAppBarTitle()),
         centerTitle: false,
         actions: [
-          const SyncStatusIndicator(),
+          SyncStatusIndicator(showLabel: isHome),
           const SizedBox(width: 8),
           // IconButton(
           //   icon: const Icon(Icons.search),

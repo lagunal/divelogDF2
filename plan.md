@@ -432,6 +432,51 @@ Each dive session will capture the following information:
 - [ ] Widget: Checkout happy/failed paths with mocked provider
 - [ ] E2E: Subscription state reflects paywall unlock/lock transitions
 
+### Phase 8: UI Redesign with Stitch
+
+Screen-by-screen visual redesign using Google Stitch (MCP). **UI only:** existing functionality is reused.
+The next screen starts only after the previous one is approved by the owner.
+
+- Stitch project: `DiveDataPro Redesign` (`projects/3155656730732784033`)
+- Stitch design system: `DiveDataPro Ocean` (`assets/cfc63a686cf94f97b9547985f2cf2943`), palette from `lib/theme.dart`
+- References: `.stitch/DESIGN.md` (design document; colors come from `lib/theme.dart`), `.stitch/metadata.json`, `docs/stitch-prompts/`, `docs/stitch-exports/`
+
+#### Screens
+- [x] 1. Home (`lib/screens/home_screen.dart`) — approved 2026-12-03
+  - [x] Stitch variants generated; variant 2 ("last dive first") selected
+  - [x] Implemented with new widgets in `lib/widgets/home/`
+  - [x] Ocean app bar on the Home tab; existing `SyncStatusIndicator` shown as a labeled chip
+  - [x] Home widget tests rewritten (4 tests)
+- [ ] 2. Add / Edit Dive (`lib/screens/add_edit_dive_screen.dart`) — **next**
+- [ ] 3. Dive List (`lib/screens/dive_list_screen.dart`)
+- [ ] 4. Statistics (`lib/screens/statistics_screen.dart`)
+- [ ] 5. Profile (`lib/screens/profile_screen.dart`)
+- [ ] 6. Login (`lib/screens/login_screen.dart`)
+- [ ] 7. Privacy Policy (`lib/screens/privacy_policy_screen.dart`)
+- [ ] 8. Navigation drawer and bottom bar (`lib/screens/main_navigation_screen.dart`) — optional
+
+Out of scope: `paywall_screen.dart` (provided by RevenueCat) and `auth_wrapper.dart` (routing only).
+
+#### Workflow per screen
+1. Review the current screen and list the functionality to preserve.
+2. Write `docs/stitch-prompts/<screen>.md` using real fields only (no invented data).
+3. Generate the screen and variants in the Stitch project; the owner picks one.
+4. Save screenshots to `docs/stitch-exports/<screen>/` and update `.stitch/metadata.json`.
+5. Implement in Flutter, reusing existing logic; small widgets in `lib/widgets/<screen>/`; light and dark colors from `lib/theme.dart`.
+6. Verify: `flutter analyze`, `flutter test` against the baseline, preview screenshots, and a device test by the owner.
+7. After owner approval, mark the screen here. Commit only with explicit approval.
+
+#### Follow-ups
+- [ ] `lib/widgets/dive_card.dart` and `lib/widgets/empty_state_card.dart` carry contrast and layout fixes from the first pilot; review them with the Dive List screen.
+- [ ] `StatCard` and `QuickActionCard` are no longer used by Home; decide whether to remove them.
+- [ ] Fix the 10 pre-existing test failures (Dive List, `phase3_widget_test.dart`, `StatCard`).
+
+#### Testing (Phase 8) — Definition of Done
+- [x] Home: `flutter analyze` has no errors
+- [x] Home: `flutter test` -> 38 pass / 10 fail (pre-existing failures, none in Home tests)
+- [x] Home: device test and approval by the owner
+- [ ] Repeat for every screen in this phase
+
 ## SQLite Database Schema (Local Storage - Phases 1-3)
 
 ### Tables Structure

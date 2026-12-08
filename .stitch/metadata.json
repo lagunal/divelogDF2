@@ -1,0 +1,37 @@
+{
+  "projectId": "3155656730732784033",
+  "title": "DiveDataPro Redesign",
+  "screens": [
+    {
+      "screenId": "4cb0cb3669184d79b5864abbc111dd6f",
+      "title": "Panel Principal - DiveDataPro",
+      "deviceType": "MOBILE",
+      "version": "v1"
+    },
+    {
+      "screenId": "ce2bd6829f244b93aa3aacaf22c13687",
+      "title": "Panel Principal - Variación 1 (Bento y Columna)",
+      "deviceType": "MOBILE"
+    },
+    {
+      "screenId": "e5c1c423b93b4e3193b25ec37fb530fb",
+      "title": "Panel Principal - Variación 2 (Última Inmersión Primero)",
+      "deviceType": "MOBILE",
+      "selected": true,
+      "implementedIn": "lib/screens/home_screen.dart"
+    },
+    {
+      "screenId": "db6fda2feed44939951f1e7b56c30824",
+      "title": "Panel Principal - Variación 3 (Bitácora Técnica)",
+      "deviceType": "MOBILE"
+    }
+  ],
+  "designSystem": {
+    "assetId": "cfc63a686cf94f97b9547985f2cf2943",
+    "displayName": "DiveDataPro Ocean",
+    "primaryColor": "#023E8A",
+    "secondaryColor": "#0077B6",
+    "backgroundColor": "#F0F4F8",
+    "fontFamily": "INTER"
+  }
+}
