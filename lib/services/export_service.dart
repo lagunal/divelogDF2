@@ -358,9 +358,10 @@ class ExportService {
                 'Fecha',
                 'Lugar',
                 'Operadora',
-                'Prof. (m)',
-                'T. Fondo (min)',
-                'T. Total (min)',
+                'Buque',
+                'Prof.',
+                'T. Fondo',
+                'T. Total',
                 'Supervisor - Credencial'
               ],
               data: dives
@@ -368,9 +369,10 @@ class ExportService {
                         _dateFormat.format(dive.horaEntrada),
                         dive.lugarBuceo,
                         dive.operadoraBuceo,
-                        dive.maximaProfundidad.toString(),
-                        dive.tiempoFondo.toString(),
-                        dive.tiempoTotalInmersion.toString(),
+                        dive.buque,
+                        '${dive.maximaProfundidad}m',
+                        '${dive.tiempoFondo}min',
+                        '${dive.tiempoTotalInmersion}min',
                         dive.supervisorBuceo,
                       ])
                   .toList(),
